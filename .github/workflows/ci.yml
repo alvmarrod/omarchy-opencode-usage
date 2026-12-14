@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Repository hygiene
+        run: |
+          if git grep -nE '^(<<<<<<< |>>>>>>> )' HEAD -- .; then
+            echo "Merge conflict markers found" >&2
+            exit 1
+          fi
+          if [ -n "$(git ls-files 'node_modules/*')" ]; then
+            echo "node_modules must not be committed" >&2
+            exit 1
+          fi
+
+      - name: Manifest
+        run: |
+          jq -e '
+            .schemaVersion == 1 and
+            (.id | type == "string" and length > 0) and
+            (.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")) and
+            (.kinds | index("bar-widget")) and
+            (.entryPoints | type == "object" and length > 0)
+          ' manifest.json > /dev/null
+          id="$(jq -r .id manifest.json)"
+          while IFS= read -r entry; do
+            test -f "$entry" || { echo "missing entry point: $entry" >&2; exit 1; }
+          done < <(jq -r '.entryPoints[]' manifest.json)
+          grep -q "moduleName: \"$id\"" Panel.qml
+          grep -q "ipcTarget: \"$id\"" Panel.qml
+
+      - name: Collector shell
+        run: |
+          bash -n collector.sh
+          if ! command -v shellcheck > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y shellcheck
+          fi
+          shellcheck -S warning collector.sh
+
+      - name: Model.js syntax
+        run: |
+          sed '1{/^\.pragma library$/d;}' Model.js > "$RUNNER_TEMP/Model.js"
+          node --check "$RUNNER_TEMP/Model.js"
+
+      - name: Release consistency
+        run: |
+          version="$(jq -r .version manifest.json)"
+          grep -qE "^## \\[$version\\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md
