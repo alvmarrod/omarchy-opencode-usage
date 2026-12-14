@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -20,8 +21,8 @@ Panel {
   }
   readonly property var rangeStats: Model.rangeSummary(service.providers, root.range)
   readonly property int dayCount: Math.max(1, service.recentDays.length)
-  readonly property color foreground: bar ? bar.barForeground : Color.foreground
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.barForeground : Commons.Color.foreground
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   // No green in the shell palette, so the healthy state carries its own.
   readonly property color ok: "#6fbf73"
   // No warning role in the shell palette; yellow marks the pace indicator.
@@ -379,7 +380,7 @@ Panel {
             readonly property real bottomPad: Style.space(4)
             readonly property real base: height - bottomPad
             readonly property real peakY: topPad
-            readonly property color peakColor: root.alarming ? root.urgent : Color.accent
+            readonly property color peakColor: root.alarming ? root.urgent : Commons.Color.accent
 
             Canvas {
               id: spark
@@ -855,7 +856,7 @@ Panel {
 
           Pill {
             text: modelData.label
-            tint: windowRow.isBehind ? root.urgent : Color.accent
+            tint: windowRow.isBehind ? root.urgent : Commons.Color.accent
           }
 
           Pill {
@@ -898,8 +899,8 @@ Panel {
             radius: parent.radius
             gradient: Gradient {
               orientation: Gradient.Horizontal
-              GradientStop { position: 0; color: windowRow.isBehind ? Qt.lighter(root.urgent, 1.2) : Qt.lighter(Color.accent, 1.15) }
-              GradientStop { position: 1; color: windowRow.isBehind ? root.urgent : Color.accent }
+              GradientStop { position: 0; color: windowRow.isBehind ? Qt.lighter(root.urgent, 1.2) : Qt.lighter(Commons.Color.accent, 1.15) }
+              GradientStop { position: 1; color: windowRow.isBehind ? root.urgent : Commons.Color.accent }
             }
 
             Behavior on width { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }

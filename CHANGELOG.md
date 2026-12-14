@@ -5,6 +5,16 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-14
+
+### Fixed
+
+- Qualify every `Color` singleton reference as `Commons.Color` in `Panel.qml`, so Qt 6.12's own `QtQuick.Color` type cannot shadow it on Omarchy 4.5 / 4.6+.
+
+### Changed
+
+- Refreshed the marketplace preview.
+
 ## [2.4.0] - 2026-11-05
 
 ### Added
